@@ -11,13 +11,13 @@ It works on desktop and mobile, has Light and Dark modes, and includes a Sri Lan
 ## Features
 
 - **Dashboard**: today's progress ring, weekly calories chart (hover the points), activity rings, today's plan, body summary, nutrition and workout history
-- **Workouts**: search and category filters, plus 6 programs with photos
-- **Workout player**: tick off exercises, then run a guided session with a timer (pause, next, finish). Finished workouts are added to your history and calories.
+- **Gym workouts**: a Push / Pull / Legs weekly split with today highlighted, personal records (bench, squat, deadlift, OHP), and 7 gym programs with real exercises (sets × reps × kg)
+- **Set-by-set gym player**: adjust the weight, tap **Set done**, and a rest countdown starts automatically (with a beep). Finished sessions are added to your history, volume and calories.
 - **Activity**: switch between week and month, calories vs last period, steps, and calories burned by workout type
 - **Body**: weight trend, goal progress, BMI, body fat and muscle, and 6 body measurements. **Log measurement** saves new values.
 - **Nutrition (Sri Lankan meal plan)**: kiribath, rice & curry, thambili & vadai, egg hoppers. Log or unlog meals, quick-add favourites like kottu or string hoppers, track water and macros.
 - Onboarding screen, Light/Dark mode (follows your system setting), keyboard and screen-reader friendly, responsive layout
-- Everything you log is saved in the browser (`localStorage`). Use **Reset demo data** in the sidebar to start over.
+- Everything you log is saved in the browser (`localStorage`). Use **Reset demo data** (at the bottom of every page) to start over.
 
 ## Tech
 

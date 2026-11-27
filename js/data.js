@@ -3,82 +3,115 @@
 window.FP_DATA = {
   user: { name: "Kavinda Kalum", first: "Kavinda", initials: "KK" },
 
+  weeklyGoal: 5, // gym sessions per week
+
+  // Weekly gym split. Index 0 = Monday. null = rest day.
+  split: ["push-day", "pull-day", "leg-day", null, "upper-power", "hiit-conditioning", null],
+
+  // Personal records (kg)
+  prs: [
+    { lift: "Bench Press", kg: 70, reps: 5, img: "assets/img/bench-press.jpg", date: "23 Nov" },
+    { lift: "Back Squat", kg: 100, reps: 5, img: "assets/img/back-squat.jpg", date: "25 Nov" },
+    { lift: "Deadlift", kg: 120, reps: 3, img: "assets/img/deadlift.jpg", date: "24 Nov" },
+    { lift: "Overhead Press", kg: 45, reps: 5, img: "assets/img/shoulder-press.jpg", date: "20 Nov" }
+  ],
+
+  // Each exercise: sets, reps, kg (null = bodyweight), rest in seconds
   workouts: [
     {
-      id: "full-body-strength", title: "Full Body Strength", cat: "Strength", level: "Intermediate",
-      mins: 45, kcal: 320, img: "assets/img/strength.jpg",
-      desc: "A balanced session hitting legs, back, chest and core. Builds strength while keeping your heart rate up.",
+      id: "push-day", title: "Push Day", cat: "Push", focus: "Chest · Shoulders · Triceps", level: "Intermediate",
+      mins: 55, kcal: 380, img: "assets/img/bench-press.jpg",
+      desc: "Heavy pressing first, then hypertrophy work for chest, shoulders and triceps.",
       exercises: [
-        { name: "Goblet Squat", detail: "4 sets × 12 reps", img: "assets/img/strength.jpg" },
-        { name: "Push Ups", detail: "4 sets × 15 reps", img: "assets/img/pushups.jpg" },
-        { name: "Bent Over Row", detail: "4 sets × 10 reps", img: "assets/img/strength.jpg" },
-        { name: "Walking Lunges", detail: "3 sets × 20 steps", img: "assets/img/run.jpg" },
-        { name: "Plank Hold", detail: "3 sets × 45 sec", img: "assets/img/core.jpg" },
-        { name: "Burpees", detail: "3 sets × 10 reps", img: "assets/img/hiit.jpg" }
+        { name: "Barbell Bench Press", sets: 4, reps: "8", kg: 60, rest: 120, img: "assets/img/bench-press.jpg" },
+        { name: "Incline Dumbbell Press", sets: 3, reps: "10", kg: 22, rest: 90, img: "assets/img/bench-press.jpg" },
+        { name: "Seated Dumbbell Shoulder Press", sets: 3, reps: "10", kg: 16, rest: 90, img: "assets/img/shoulder-press.jpg" },
+        { name: "Cable Chest Fly", sets: 3, reps: "12", kg: 15, rest: 60, img: "assets/img/pushups.jpg" },
+        { name: "Dumbbell Lateral Raise", sets: 3, reps: "15", kg: 8, rest: 60, img: "assets/img/shoulder-press.jpg" },
+        { name: "Tricep Rope Pushdown", sets: 3, reps: "12", kg: 25, rest: 60, img: "assets/img/pushups.jpg" }
       ]
     },
     {
-      id: "hiit-burn", title: "HIIT Burn", cat: "HIIT", level: "Advanced",
-      mins: 25, kcal: 300, img: "assets/img/hiit.jpg",
-      desc: "Short, explosive intervals that spike your heart rate and keep burning calories after you finish.",
+      id: "pull-day", title: "Pull Day", cat: "Pull", focus: "Back · Biceps · Rear delts", level: "Intermediate",
+      mins: 50, kcal: 360, img: "assets/img/lat-pulldown.jpg",
+      desc: "Deadlifts for raw strength, then rows and pulldowns to build a wider, thicker back.",
       exercises: [
-        { name: "Jump Squats", detail: "40 sec on · 20 sec off × 4", img: "assets/img/hiit.jpg" },
-        { name: "Mountain Climbers", detail: "40 sec on · 20 sec off × 4", img: "assets/img/core.jpg" },
-        { name: "Burpees", detail: "40 sec on · 20 sec off × 4", img: "assets/img/hiit.jpg" },
-        { name: "High Knees", detail: "40 sec on · 20 sec off × 4", img: "assets/img/run.jpg" }
+        { name: "Conventional Deadlift", sets: 4, reps: "5", kg: 100, rest: 180, img: "assets/img/deadlift.jpg" },
+        { name: "Lat Pulldown", sets: 4, reps: "10", kg: 55, rest: 90, img: "assets/img/lat-pulldown.jpg" },
+        { name: "Barbell Bent-over Row", sets: 3, reps: "8", kg: 60, rest: 120, img: "assets/img/deadlift.jpg" },
+        { name: "Seated Cable Row", sets: 3, reps: "12", kg: 50, rest: 90, img: "assets/img/lat-pulldown.jpg" },
+        { name: "Face Pull", sets: 3, reps: "15", kg: 20, rest: 60, img: "assets/img/lat-pulldown.jpg" },
+        { name: "Barbell Curl", sets: 3, reps: "10", kg: 25, rest: 60, img: "assets/img/strength.jpg" }
       ]
     },
     {
-      id: "core-crusher", title: "Core Crusher", cat: "Core", level: "Beginner",
-      mins: 20, kcal: 180, img: "assets/img/core.jpg",
-      desc: "A focused core circuit for a stronger midsection, better posture and fewer back aches.",
+      id: "leg-day", title: "Leg Day", cat: "Legs", focus: "Quads · Hamstrings · Glutes", level: "Advanced",
+      mins: 60, kcal: 450, img: "assets/img/back-squat.jpg",
+      desc: "Squat heavy, then hinge and finish with machine work. Bring water — and maybe a bucket.",
       exercises: [
-        { name: "Plank Hold", detail: "3 sets × 45 sec", img: "assets/img/core.jpg" },
-        { name: "Dead Bug", detail: "3 sets × 12 reps", img: "assets/img/core.jpg" },
-        { name: "Russian Twists", detail: "3 sets × 20 reps", img: "assets/img/pushups.jpg" },
-        { name: "Side Plank", detail: "3 sets × 30 sec / side", img: "assets/img/core.jpg" }
+        { name: "Barbell Back Squat", sets: 5, reps: "5", kg: 80, rest: 180, img: "assets/img/back-squat.jpg" },
+        { name: "Romanian Deadlift", sets: 3, reps: "10", kg: 70, rest: 120, img: "assets/img/deadlift.jpg" },
+        { name: "Leg Press", sets: 3, reps: "12", kg: 140, rest: 90, img: "assets/img/back-squat.jpg" },
+        { name: "Dumbbell Walking Lunges", sets: 3, reps: "20 steps", kg: 14, rest: 90, img: "assets/img/strength.jpg" },
+        { name: "Lying Leg Curl", sets: 3, reps: "12", kg: 35, rest: 60, img: "assets/img/back-squat.jpg" },
+        { name: "Standing Calf Raise", sets: 4, reps: "15", kg: 60, rest: 45, img: "assets/img/back-squat.jpg" }
       ]
     },
     {
-      id: "morning-yoga-flow", title: "Morning Yoga Flow", cat: "Yoga", level: "All levels",
-      mins: 30, kcal: 140, img: "assets/img/yoga.jpg",
-      desc: "Wake up your body with a gentle flow that builds mobility, balance and calm focus.",
+      id: "upper-power", title: "Upper Body Power", cat: "Upper", focus: "Press · Pull · Arms", level: "Intermediate",
+      mins: 45, kcal: 330, img: "assets/img/shoulder-press.jpg",
+      desc: "Low-rep strength work for presses and pull-ups, finished with a push-up burnout.",
       exercises: [
-        { name: "Sun Salutation A", detail: "5 rounds", img: "assets/img/yoga.jpg" },
-        { name: "Warrior II", detail: "Hold 45 sec / side", img: "assets/img/yoga.jpg" },
-        { name: "Downward Dog", detail: "Hold 60 sec", img: "assets/img/yoga.jpg" },
-        { name: "Child's Pose", detail: "Hold 90 sec", img: "assets/img/yoga.jpg" }
+        { name: "Standing Overhead Press", sets: 4, reps: "6", kg: 40, rest: 150, img: "assets/img/shoulder-press.jpg" },
+        { name: "Weighted Pull Ups", sets: 4, reps: "6", kg: 10, rest: 150, img: "assets/img/lat-pulldown.jpg" },
+        { name: "Dumbbell Bench Press", sets: 3, reps: "10", kg: 24, rest: 90, img: "assets/img/bench-press.jpg" },
+        { name: "One-arm Dumbbell Row", sets: 3, reps: "10", kg: 26, rest: 90, img: "assets/img/strength.jpg" },
+        { name: "Push Up Burnout", sets: 2, reps: "max", kg: null, rest: 60, img: "assets/img/pushups.jpg" }
       ]
     },
     {
-      id: "tempo-run-5k", title: "Tempo Run 5K", cat: "Cardio", level: "Intermediate",
-      mins: 32, kcal: 410, img: "assets/img/run.jpg",
-      desc: "Warm up, hold a comfortably hard pace for 3 km, then cool down. Great for building speed.",
+      id: "full-body", title: "Full Body Strength", cat: "Full Body", focus: "Total-body compound lifts", level: "Beginner",
+      mins: 50, kcal: 400, img: "assets/img/strength.jpg",
+      desc: "A great all-rounder if you only have 2–3 gym days a week. Hits every major muscle group.",
       exercises: [
-        { name: "Easy warm-up jog", detail: "1 km · conversational pace", img: "assets/img/run.jpg" },
-        { name: "Tempo pace", detail: "3 km · comfortably hard", img: "assets/img/run.jpg" },
-        { name: "Cool-down jog", detail: "1 km · easy", img: "assets/img/run.jpg" }
+        { name: "Goblet Squat", sets: 4, reps: "12", kg: 24, rest: 90, img: "assets/img/strength.jpg" },
+        { name: "Dumbbell Bench Press", sets: 3, reps: "10", kg: 22, rest: 90, img: "assets/img/bench-press.jpg" },
+        { name: "Barbell Row", sets: 3, reps: "10", kg: 50, rest: 90, img: "assets/img/deadlift.jpg" },
+        { name: "Kettlebell Swing", sets: 3, reps: "15", kg: 20, rest: 60, img: "assets/img/hiit.jpg" },
+        { name: "Plank Hold", sets: 3, reps: "45 sec", kg: null, rest: 45, img: "assets/img/core.jpg" }
       ]
     },
     {
-      id: "upper-body-power", title: "Upper Body Power", cat: "Strength", level: "Intermediate",
-      mins: 40, kcal: 290, img: "assets/img/pushups.jpg",
-      desc: "Push and pull supersets for a stronger chest, back, shoulders and arms.",
+      id: "hiit-conditioning", title: "HIIT Conditioning", cat: "Conditioning", focus: "Engine · Fat loss", level: "Advanced",
+      mins: 25, kcal: 320, img: "assets/img/hiit.jpg",
+      desc: "Gym-floor intervals on the rower, boxes and ropes. Short, brutal and very effective.",
       exercises: [
-        { name: "Push Ups", detail: "4 sets × 15 reps", img: "assets/img/pushups.jpg" },
-        { name: "Dumbbell Row", detail: "4 sets × 10 reps", img: "assets/img/strength.jpg" },
-        { name: "Shoulder Press", detail: "3 sets × 10 reps", img: "assets/img/strength.jpg" },
-        { name: "Diamond Push Ups", detail: "3 sets × 12 reps", img: "assets/img/pushups.jpg" }
+        { name: "Rower Sprint", sets: 6, reps: "250 m", kg: null, rest: 60, img: "assets/img/run.jpg" },
+        { name: "Box Jumps", sets: 4, reps: "10", kg: null, rest: 45, img: "assets/img/hiit.jpg" },
+        { name: "Battle Ropes", sets: 6, reps: "30 sec", kg: null, rest: 30, img: "assets/img/hiit.jpg" },
+        { name: "Dumbbell Thrusters", sets: 4, reps: "12", kg: 12, rest: 60, img: "assets/img/shoulder-press.jpg" },
+        { name: "Burpees", sets: 4, reps: "10", kg: null, rest: 45, img: "assets/img/hiit.jpg" }
+      ]
+    },
+    {
+      id: "core-abs", title: "Core & Abs", cat: "Core", focus: "Abs · Obliques · Stability", level: "All levels",
+      mins: 20, kcal: 160, img: "assets/img/core.jpg",
+      desc: "Cable and hanging work for a strong, stable core that carries over to your big lifts.",
+      exercises: [
+        { name: "Cable Crunch", sets: 3, reps: "15", kg: 30, rest: 45, img: "assets/img/core.jpg" },
+        { name: "Hanging Leg Raise", sets: 3, reps: "12", kg: null, rest: 45, img: "assets/img/lat-pulldown.jpg" },
+        { name: "Plank Hold", sets: 3, reps: "60 sec", kg: null, rest: 45, img: "assets/img/core.jpg" },
+        { name: "Weighted Russian Twist", sets: 3, reps: "20", kg: 8, rest: 45, img: "assets/img/core.jpg" }
       ]
     }
   ],
 
   history: [
-    { date: "Thu, 26 Nov", workout: "full-body-strength", hr: 128, status: "Personal best" },
-    { date: "Wed, 25 Nov", workout: "hiit-burn", hr: 152, status: "Completed" },
-    { date: "Tue, 24 Nov", workout: "tempo-run-5k", hr: 146, status: "Completed" },
-    { date: "Mon, 23 Nov", workout: "morning-yoga-flow", hr: 98, status: "Completed" },
-    { date: "Sat, 21 Nov", workout: "core-crusher", hr: 121, status: "Completed" }
+    { date: "Wed, 25 Nov", workout: "leg-day", hr: 138, status: "Personal best" },
+    { date: "Tue, 24 Nov", workout: "pull-day", hr: 131, status: "Personal best" },
+    { date: "Mon, 23 Nov", workout: "push-day", hr: 129, status: "Completed" },
+    { date: "Sat, 21 Nov", workout: "hiit-conditioning", hr: 156, status: "Completed" },
+    { date: "Fri, 20 Nov", workout: "upper-power", hr: 127, status: "Completed" }
   ],
 
   activity: {
@@ -93,7 +126,7 @@ window.FP_DATA = {
       steps: [52000, 58400, 55100, 56852]
     },
     rings: { move: [520, 600], exercise: [45, 60], stand: [10, 12] },
-    byType: [["Strength", 980], ["HIIT", 720], ["Cardio", 510], ["Yoga", 240]],
+    byType: [["Legs", 450], ["Push", 380], ["Pull", 360], ["Conditioning", 320]],
     today: { workoutMin: 45, kcal: 520, steps: 8752, active: "1h 15m", goalPct: 75, heart: 72 }
   },
 
