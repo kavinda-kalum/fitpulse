@@ -4,7 +4,7 @@
 (function () {
   const D = window.FP_DATA;
   const C = window.FPCharts;
-  const KEY = "fitpulse-state-v2"; // bumped when the gym program replaced the old workouts
+  const KEY = "fitpulse-state-v3"; // bumped when the workout guide replaced the old programs
   const GOAL = D.weeklyGoal || 5;
   const $ = (s, r = document) => r.querySelector(s);
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -24,20 +24,33 @@
     return {
       meals: clone(D.nutrition.meals), water: D.nutrition.water,
       weights: clone(D.body.weights), measures: clone(D.body.measures), updated: D.body.updated,
-      history: clone(D.history), prs: clone(D.prs), extraKcal: 0, completed: 3, doneEx: {}
+      history: clone(D.history), prs: clone(D.prs), extraKcal: 0, completed: 3, doneEx: {}, custom: []
     };
   }
   function load() {
-    store.del("fitpulse-state-v1"); // old format from the first version
+    ["fitpulse-state-v1", "fitpulse-state-v2"].forEach(store.del); // old formats
     try { const s = JSON.parse(store.get(KEY)); if (s && Array.isArray(s.meals)) return Object.assign(defaults(), s); } catch (e) {}
     return defaults();
   }
   let S = load();
   const save = () => store.set(KEY, JSON.stringify(S));
-  const ui = { range: "week", cat: "All", q: "" };
+  const ui = { range: "week", cat: "All", q: "", libG: "all", libQ: "" };
 
   /* ---------- Derived values ---------- */
-  const workout = (id) => D.workouts.find((w) => w.id === id);
+  const workout = (id) => (id === "custom" ? customWorkout() : D.workouts.find((w) => w.id === id));
+  /* ---------- Exercise library + custom workout ---------- */
+  const DEF = { compound: [3, "10", 120], isolation: [3, "12", 75], core: [3, "15", 45], hold: [3, "45 sec", 45], carry: [3, "40 m", 90], interval: [3, "40 sec", 30], cardio: [1, "20 min", 60] };
+  const libIndex = {};
+  D.library.forEach((g) => g.exercises.forEach(([name, type]) => { if (!libIndex[name]) libIndex[name] = { name, type, group: g }; }));
+  const usedIn = (name) => D.workouts.filter((w) => w.exercises.some((x) => x.name === name));
+  function customWorkout() {
+    const list = (S.custom || []).map((n) => libIndex[n]).filter(Boolean);
+    if (!list.length) return null;
+    const ex = list.map((e) => { const [sets, reps, rest] = DEF[e.type] || DEF.isolation; return { name: e.name, sets, reps, kg: null, rest, img: e.group.img }; });
+    const mins = Math.max(10, Math.round(ex.reduce((a, x) => a + x.sets * (x.rest + 45), 0) / 60));
+    return { id: "custom", title: "My Workout", short: "Mine", cat: "Custom", focus: [...new Set(list.map((e) => e.group.name))].join(" · "), level: "Custom",
+      mins, kcal: Math.round(mins * 6.5), img: list[0].group.img, desc: "Your own session, built from the exercise library.", exercises: ex };
+  }
   const eaten = () => S.meals.filter((m) => m.logged).reduce((a, m) => a + m.kcal, 0);
   const weekKcal = () => D.activity.week.kcal.reduce((a, b) => a + b, 0) + S.extraKcal;
   const weight = () => S.weights[S.weights.length - 1].w;
@@ -56,6 +69,7 @@
   const NAV = [
     { href: "#/", label: "Dashboard", tab: "Home", icon: "grid", tabIcon: "home", key: "dashboard" },
     { href: "#/workouts", label: "Workouts", tab: "Gym", icon: "dumbbell", key: "workouts" },
+    { href: "#/library", label: "Exercises", tab: "Library", icon: "book", key: "library" },
     { href: "#/activity", label: "Activity", tab: "Activity", icon: "activity", tabIcon: "chart", key: "activity" },
     { href: "#/body", label: "Body", tab: "Body", icon: "ruler", tabIcon: "user", key: "body" },
     { href: "#/nutrition", label: "Nutrition", tab: "Food", icon: "apple", key: "nutrition" }
@@ -134,11 +148,11 @@
   function splitCard() {
     const t = dayIdx();
     return `<section class="card glass" aria-labelledby="h-split">
-      <div class="card-head"><h2 id="h-split">This week's split</h2><span class="muted">Push · Pull · Legs</span></div>
+      <div class="card-head"><h2 id="h-split">Weekly schedule</h2><a class="link" href="#/library">From your gym guide</a></div>
       <div class="split">${D.split.map((id, i) => { const w = workout(id); const cls = i === t ? "today" : i < t ? "past" : "";
         return `<${w ? `a href="#/workout/${w.id}"` : "div"} class="split__day ${cls} ${w ? "" : "rest"}">
           <span class="split__name">${DAYS[i]}</span>
-          <span class="split__w">${w ? esc(w.cat) : "Rest"}</span><span class="split__s">${w ? esc(w.cat === "Conditioning" ? "HIIT" : w.cat === "Full Body" ? "Full" : w.cat) : "Rest"}</span>
+          <span class="split__w">${w ? esc(w.title) : "Rest"}</span><span class="split__s">${w ? esc(w.short) : "Rest"}</span>
           ${i < t && w ? `<span class="split__ok">${ic("check")}</span>` : ""}
         </${w ? "a" : "div"}>`; }).join("")}</div>
     </section>`;
@@ -259,11 +273,12 @@
       (!q || w.title.toLowerCase().includes(q) || w.cat.toLowerCase().includes(q) || w.focus.toLowerCase().includes(q) || w.exercises.some((x) => x.name.toLowerCase().includes(q))));
   }
   function wkGrid() {
-    const list = filteredWorkouts();
+    const cw = customWorkout();
+    const list = (cw && (ui.cat === "All" || ui.cat === "Custom") ? [cw] : []).concat(filteredWorkouts());
     return list.length ? list.map(wkCard).join("") : `<p class="muted" style="padding:20px 4px">No workouts match “${esc(ui.q)}”. Try another search.</p>`;
   }
   function viewWorkouts() {
-    const cats = ["All", ...new Set(D.workouts.map((w) => w.cat))];
+    const cats = ["All", ...(customWorkout() ? ["Custom"] : []), ...new Set(D.workouts.map((w) => w.cat))];
     const done = Math.min(S.completed, GOAL);
     const mins = S.history.slice(0, done).reduce((a, h) => a + (workout(h.workout) ? workout(h.workout).mins : 0), 0);
     const tw = todayWorkout();
@@ -278,14 +293,15 @@
       <label class="search glass" style="width:100%">${ic("search")}<span class="sr-only">Search workouts</span>
         <input id="wk-search" type="search" placeholder="Search programs or exercises (e.g. deadlift)…" value="${esc(ui.q)}" data-action="search"></label>
       <div class="chips" role="group" aria-label="Filter by category">${cats.map((c) => `<button class="chip" type="button" data-action="cat" data-cat="${c}" aria-pressed="${ui.cat === c}">${c}</button>`).join("")}</div>
-      <div class="card-head" style="margin:0"><h2>Programs</h2><span class="muted">${D.workouts.length} programs</span></div>
+      <a class="lib-banner glass" href="#/library"><span class="chip-ic">${ic("book")}</span><span class="row__body"><span class="row__title">Exercise library</span><span class="row__sub">${Object.keys(libIndex).length} exercises in ${D.library.length} muscle groups · build your own workout</span></span>${ic("chev")}</a>
+      <div class="card-head" style="margin:0"><h2>Programs</h2><span class="muted">${D.workouts.length + (customWorkout() ? 1 : 0)} programs</span></div>
       <div class="wk-grid" id="wk-grid">${wkGrid()}</div>
       ${footer()}`;
   }
 
   function viewWorkout(id) {
     const w = workout(id);
-    if (!w) return viewWorkouts();
+    if (!w) return id === "custom" ? viewLibrary() : viewWorkouts();
     const done = S.doneEx[w.id] || [];
     const pct = done.length / w.exercises.length;
     return `<a class="back" href="#/workouts">${ic("back", "ic--sm")} All workouts</a>
@@ -318,6 +334,49 @@
           <p class="muted" style="text-align:center;font-size:12px">The player walks you through every set with a rest timer.</p>
         </section>
       </div>
+      ${footer()}`;
+  }
+
+  const PR = D.prescriptions;
+  function libList() {
+    const q = ui.libQ.trim().toLowerCase();
+    const groups = D.library.filter((g) => ui.libG === "all" || g.key === ui.libG)
+      .map((g) => ({ g, ex: g.exercises.filter(([n]) => !q || n.toLowerCase().includes(q) || g.name.toLowerCase().includes(q)) }))
+      .filter((x) => x.ex.length);
+    if (!groups.length) return `<p class="muted" style="padding:12px 4px">No exercises match “${esc(ui.libQ)}”.</p>`;
+    return groups.map(({ g, ex }) => `<section class="lib-group glass" aria-labelledby="lg-${g.key}">
+      <div class="lib-group__head"><img src="${g.img}" alt="" loading="lazy"><div><h2 id="lg-${g.key}">${esc(g.name)}</h2><span>${ex.length} exercise${ex.length > 1 ? "s" : ""}</span></div></div>
+      <ul class="lib-list">${ex.map(([n, t]) => { const on = S.custom.includes(n); const u = usedIn(n); return `<li class="lib-ex">
+        <div class="row__body"><div class="row__title">${esc(n)}</div>
+          <div class="row__sub"><span class="tag tag--${t}">${PR[t].label}</span>${PR[t].text} · ${PR[t].rest}</div>
+          ${u.length ? `<div class="lib-ex__used">In ${u.map((w) => `<a href="#/workout/${w.id}">${esc(w.title)}</a>`).join(", ")}</div>` : ""}</div>
+        <button class="check-btn" type="button" data-action="lib-toggle" data-name="${esc(n)}" aria-pressed="${on}" aria-label="${on ? "Remove" : "Add"} ${esc(n)} ${on ? "from" : "to"} my workout">${ic(on ? "check" : "plus")}</button>
+      </li>`; }).join("")}</ul></section>`).join("");
+  }
+  function viewLibrary() {
+    const total = Object.keys(libIndex).length;
+    const cw = customWorkout();
+    return `${head("Exercise Library", `${total} exercises from your gym guide · tap + to build your own workout.`)}
+      ${cw ? `<section class="summary" aria-label="My workout">
+        <div style="flex:1;min-width:0"><p class="summary__k">MY WORKOUT</p><p class="summary__v">${cw.exercises.length} exercise${cw.exercises.length > 1 ? "s" : ""} · ~${cw.mins} min</p>
+          <p class="summary__s lib-picked">${cw.exercises.map((x) => esc(x.name)).join(" · ")}</p></div>
+        <div class="lib-actions"><button class="btn btn--sm" style="background:#fff;color:var(--red-700)" type="button" data-action="start" data-id="custom">${ic("play")}Start</button>
+          <button class="btn btn--sm" style="background:rgba(255,255,255,.18);color:#fff" type="button" data-action="lib-clear">Clear</button></div>
+      </section>` : ""}
+      <label class="search glass" style="width:100%">${ic("search")}<span class="sr-only">Search exercises</span>
+        <input id="lib-search" type="search" placeholder="Search ${total} exercises (e.g. curl, squat, row)…" value="${esc(ui.libQ)}" data-action="lib-search"></label>
+      <div class="chips" role="group" aria-label="Muscle group">
+        <button class="chip" type="button" data-action="lib-g" data-g="all" aria-pressed="${ui.libG === "all"}">All</button>
+        ${D.library.map((g) => `<button class="chip" type="button" data-action="lib-g" data-g="${g.key}" aria-pressed="${ui.libG === g.key}">${esc(g.name)}</button>`).join("")}
+      </div>
+      <div class="lib-grid" id="lib-list">${libList()}</div>
+      <div class="grid grid--2-1" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <section class="card glass" aria-labelledby="h-guid"><div class="card-head"><h2 id="h-guid">Sets, reps &amp; rest</h2></div>
+          <ul class="tips">${D.guidelines.map((g) => `<li>${ic("check")}<span>${esc(g)}</span></li>`).join("")}</ul></section>
+        <section class="card glass" aria-labelledby="h-safe"><div class="card-head"><h2 id="h-safe">Training &amp; safety tips</h2></div>
+          <ul class="tips">${D.safety.map((g) => `<li>${ic("heart")}<span>${esc(g)}</span></li>`).join("")}</ul></section>
+      </div>
+      <p class="muted" style="text-align:center;font-size:12px">General exercise reference, not an individualised training or medical plan.</p>
       ${footer()}`;
   }
 
@@ -426,6 +485,7 @@
     switch (page) {
       case "workouts": html = viewWorkouts(); active = "workouts"; title = "Workouts"; break;
       case "workout": html = viewWorkout(id); active = "workouts"; title = (workout(id) || {}).title || "Workout"; break;
+      case "library": html = viewLibrary(); active = "library"; title = "Exercise Library"; break;
       case "activity": html = viewActivity(); active = "activity"; title = "Activity"; break;
       case "body": html = viewBody(); active = "body"; title = "Body"; break;
       case "nutrition": html = viewNutrition(); active = "nutrition"; title = "Nutrition"; break;
@@ -467,7 +527,7 @@
 
   function resetDialog() {
     openModal(`${dlgHead("Reset demo data?")}
-      <p class="muted" style="font-size:14px">This puts meals, water, measurements, PRs and workout history back to the original demo values. Your light/dark choice is kept.</p>
+      <p class="muted" style="font-size:14px">This puts meals, water, measurements, PRs, My Workout and workout history back to the original demo values. Your light/dark choice is kept.</p>
       <div class="timer__actions">
         <button class="btn btn--ghost" type="button" data-action="close">Cancel</button>
         <button class="btn btn--primary" type="button" data-action="reset-confirm" data-autofocus>${ic("reset")}Reset</button>
@@ -476,7 +536,7 @@
   function doReset() {
     S = defaults();
     store.del(KEY); save();
-    ui.cat = "All"; ui.q = ""; ui.range = "week";
+    ui.cat = "All"; ui.q = ""; ui.range = "week"; ui.libG = "all"; ui.libQ = "";
     closeModal(); rerender();
     toast("Demo data reset");
   }
@@ -586,7 +646,7 @@
     o.innerHTML = `<div class="onb__media"><img src="assets/img/deadlift.jpg" alt="Athlete holding a loaded barbell"></div>
       <div class="onb__body">
         <div class="logo"><span class="logo__mark">${ic("zap")}</span><span class="logo__text">FitPulse</span></div>
-        <span class="onb__badge">NEW · Push / Pull / Legs split</span>
+        <span class="onb__badge">NEW · 100+ exercise library</span>
         <h1 class="onb__title">Lift heavier. <span>Track everything.</span></h1>
         <p class="onb__text">Your gym split, every set and rep, calories burned, body measurements and a Sri Lankan meal plan — all in one place.</p>
         <ul class="onb__features">
@@ -632,6 +692,9 @@
       case "quick-food": { const q = D.nutrition.quickAdd[+t.dataset.i]; addFood(q.dish, q.kcal); break; }
       case "close": closeModal(); break;
       case "onboard": store.set("fp-onboarded", "1"); $("#onboarding").hidden = true; document.body.style.overflow = ""; $("#main").focus(); break;
+      case "lib-toggle": { const n = t.dataset.name; const k = S.custom.indexOf(n); k > -1 ? S.custom.splice(k, 1) : S.custom.push(n); delete S.doneEx.custom; save(); rerender(); toast(k > -1 ? `${n} removed` : `${n} added to My Workout`); break; }
+      case "lib-clear": S.custom = []; delete S.doneEx.custom; save(); rerender(); toast("My Workout cleared"); break;
+      case "lib-g": ui.libG = t.dataset.g; rerender(); break;
       case "reset-data": resetDialog(); break;
       case "reset-confirm": doReset(); break;
     }
@@ -639,6 +702,7 @@
 
   document.addEventListener("input", (e) => {
     if (e.target.dataset.action === "search") { ui.q = e.target.value; $("#wk-grid").innerHTML = wkGrid(); }
+    if (e.target.dataset.action === "lib-search") { ui.libQ = e.target.value; $("#lib-list").innerHTML = libList(); }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("#modal").hidden) closeModal();

@@ -11,7 +11,11 @@ It works on desktop and mobile, has Light and Dark modes, and includes a Sri Lan
 ## Features
 
 - **Dashboard**: today's progress ring, weekly calories chart (hover the points), activity rings, today's plan, body summary, nutrition and workout history
-- **Gym workouts**: a Push / Pull / Legs weekly split with today highlighted, personal records (bench, squat, deadlift, OHP), and 7 gym programs with real exercises (sets × reps × kg)
+- **Weekly schedule** from the gym guide: Chest + Triceps, Back + Biceps, Legs + Abs, Shoulders + Traps, Chest + Back, Arms + Abs, then Rest. Today is highlighted.
+- **8 gym programs** with sets × reps × kg and rest times, plus Glute Builder and Cardio & Conditioning
+- **Exercise library**: 99 exercises in 10 muscle groups (chest, back, shoulders, biceps, triceps, legs, abs & core, forearms & grip, glutes, cardio). Search them, filter by muscle, and see the recommended sets, reps and rest. Tap **+** to build **My Workout** and run it in the player.
+- Sets/reps/rest guidelines and training & safety tips
+- **Personal records** for bench, squat, deadlift and shoulder press
 - **Set-by-set gym player**: adjust the weight, tap **Set done**, and a rest countdown starts automatically (with a beep). Finished sessions are added to your history, volume and calories.
 - **Activity**: switch between week and month, calories vs last period, steps, and calories burned by workout type
 - **Body**: weight trend, goal progress, BMI, body fat and muscle, and 6 body measurements. **Log measurement** saves new values.
