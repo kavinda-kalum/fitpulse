@@ -1,0 +1,65 @@
+# FitPulse — Fitness Tracker
+
+A fitness tracker that keeps your **workouts, calories burned, nutrition and body measurements in one place**.
+It works on desktop and mobile, has Light and Dark modes, and includes a Sri Lankan meal plan.
+
+![FitPulse mobile app](assets/img/showcase-mobile.jpg)
+![FitPulse web dashboard](assets/img/showcase-web.jpg)
+
+**Live demo:** https://kavinda-kalum.github.io/fitpulse/ *(after you deploy, see below)*
+
+## Features
+
+- **Dashboard**: today's progress ring, weekly calories chart (hover the points), activity rings, today's plan, body summary, nutrition and workout history
+- **Workouts**: search and category filters, plus 6 programs with photos
+- **Workout player**: tick off exercises, then run a guided session with a timer (pause, next, finish). Finished workouts are added to your history and calories.
+- **Activity**: switch between week and month, calories vs last period, steps, and calories burned by workout type
+- **Body**: weight trend, goal progress, BMI, body fat and muscle, and 6 body measurements. **Log measurement** saves new values.
+- **Nutrition (Sri Lankan meal plan)**: kiribath, rice & curry, thambili & vadai, egg hoppers. Log or unlog meals, quick-add favourites like kottu or string hoppers, track water and macros.
+- Onboarding screen, Light/Dark mode (follows your system setting), keyboard and screen-reader friendly, responsive layout
+- Everything you log is saved in the browser (`localStorage`). Use **Reset demo data** in the sidebar to start over.
+
+## Tech
+
+Plain **HTML, CSS and JavaScript**. No framework and no build step, so GitHub Pages serves the files as they are.
+
+```
+fitpulse/
+├── index.html          # app shell + icon sprite
+├── css/styles.css      # design tokens (light/dark), layout, components
+├── js/data.js          # demo data: workouts, meals, measurements… edit here
+├── js/charts.js        # tiny SVG charts (rings, line, bars)
+├── js/app.js           # routing, views, interactions, localStorage
+└── assets/             # photos, showcase images, favicon
+```
+
+## Run locally
+
+Open `index.html` in a browser, or start a small server:
+
+```bash
+cd fitpulse
+python -m http.server 8000
+# open http://localhost:8000
+```
+
+## Deploy to GitHub Pages
+
+1. Create a new **public** repository on GitHub named `fitpulse`. Don't add a README.
+2. Push this folder to it:
+   ```bash
+   cd fitpulse
+   git init
+   git add .
+   git commit -m "FitPulse fitness tracker"
+   git branch -M main
+   git remote add origin https://github.com/kavinda-kalum/fitpulse.git
+   git push -u origin main
+   ```
+3. On GitHub, go to **Settings → Pages**. Under **Build and deployment**, set **Source: Deploy from a branch**, **Branch: `main`**, folder **`/ (root)`**, then **Save**.
+4. After about a minute the site is live at **https://kavinda-kalum.github.io/fitpulse/**
+
+## Credits
+
+UI design by Kavinda Kalum (designed in Figma). Photos are AI-generated for this project.
+Font: [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans).
